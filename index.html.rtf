@@ -1,0 +1,646 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2761
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww29200\viewh15600\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!doctype html>\
+<html lang="en">\
+<head>\
+<meta charset="utf-8" />\
+<meta name="viewport" content="width=device-width,initial-scale=1" />\
+<title>Custom Top Trumps \'97 Make & Play</title>\
+<style>\
+  /* Simple, clean UI */\
+  :root\{ --bg:#f6f8fb; --card:#fff; --accent:#2b7cff; --muted:#6b7280; --danger:#e53e3e;\}\
+  body\{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:var(--bg);color:#111;\}\
+  header\{padding:18px 20px;background:linear-gradient(90deg,#fff,#f3f6ff);box-shadow:0 1px 0 rgba(0,0,0,.04);display:flex;align-items:center;gap:16px\}\
+  header h1\{font-size:18px;margin:0\}\
+  .wrap\{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1200px;margin:0 auto\}\
+  .panel\{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 6px 18px rgba(11,22,50,.04)\}\
+  label\{display:block;font-size:13px;margin-top:8px;color:var(--muted)\}\
+  input[type="text"], input[type="number"], textarea, select \{width:100%;padding:8px;border-radius:6px;border:1px solid #e6e9ef;margin-top:6px;box-sizing:border-box\}\
+  button\{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;border:0;cursor:pointer\}\
+  button.ghost\{background:transparent;color:var(--accent);border:1px solid #dfe7ff\}\
+  button.warn\{background:var(--danger)\}\
+  .attrs\{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px\}\
+  .attr-pill\{background:#f1f5ff;border-radius:999px;padding:6px 10px;font-size:13px;border:1px solid #e6eeff\}\
+  ul.deck-list\{list-style:none;padding:0;margin:8px 0;max-height:280px;overflow:auto\}\
+  li.card-item\{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid #f0f1f5;margin-bottom:8px\}\
+  li.card-item img\{width:48px;height:36px;object-fit:cover;border-radius:6px\}\
+  .card-preview\{display:flex;gap:12px;align-items:flex-start\}\
+  .card-box\{width:220px;border-radius:10px;border:1px solid #e8ecff;padding:12px;background:linear-gradient(#fff,#fbfdff)\}\
+  .card-title\{font-weight:700;margin-bottom:8px\}\
+  .stats\{display:grid;grid-template-columns:1fr 60px;gap:6px;align-items:center\}\
+  .stat-name\{font-size:13px;color:var(--muted)\}\
+  .stat-val\{font-weight:700;text-align:right\}\
+  .controls\{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px\}\
+  .game-area\{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap\}\
+  .player-deck\{width:330px\}\
+  .small\{font-size:13px;color:var(--muted)\}\
+  footer\{padding:14px;text-align:center;color:var(--muted)\}\
+  .file\{display:flex;gap:8px;align-items:center\}\
+  .flex\{display:flex;gap:8px;align-items:center\}\
+</style>\
+</head>\
+<body>\
+<header class="panel">\
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect rx='8' width='36' height='36' fill='%232b7cff'/><text x='50%' y='58%' font-size='18' text-anchor='middle' fill='white' font-family='Arial'>T</text></svg>" alt="" style="width:36px;height:36px;">\
+  <h1>Custom Top Trumps \'97 Create decks & play</h1>\
+</header>\
+\
+<div class="wrap">\
+  <!-- Left: Creator -->\
+  <section class="panel">\
+    <h2 style="margin:0 0 6px 0">Card Creator</h2>\
+\
+    <label>Card Name\
+      <input id="cardName" type="text" placeholder="e.g. Falcon X">\
+    </label>\
+\
+    <label>Image URL (optional)\
+      <input id="cardImage" type="text" placeholder="paste an image URL or leave blank">\
+    </label>\
+\
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">\
+      <div style="flex:1">\
+        <label>Attribute name</label>\
+        <input id="newAttrName" type="text" placeholder="e.g. Speed">\
+      </div>\
+      <div style="width:120px">\
+        <label>Value</label>\
+        <input id="newAttrValue" type="number" placeholder="50">\
+      </div>\
+      <div style="align-self:end">\
+        <button id="addAttrBtn">Add attribute</button>\
+      </div>\
+    </div>\
+\
+    <label style="margin-top:10px">Attributes\
+      <div id="attrsList" class="attrs"><span class="small" id="noAttrs">No attributes yet</span></div>\
+    </label>\
+\
+    <div style="display:flex;gap:8px;margin-top:10px">\
+      <button id="addCardBtn">Add card to deck</button>\
+      <button id="clearCardBtn" class="ghost">Clear</button>\
+    </div>\
+\
+    <hr style="margin:12px 0">\
+\
+    <h3 style="margin:6px 0">Deck</h3>\
+    <div class="controls">\
+      <button id="shuffleBtn" class="ghost">Shuffle</button>\
+      <button id="clearDeckBtn" class="ghost">Clear deck</button>\
+      <button id="autoFillBtn" class="ghost">Autofill demo (5)</button>\
+    </div>\
+\
+    <label style="margin-top:10px">Deck name\
+      <input id="deckName" type="text" placeholder="My Deck">\
+    </label>\
+\
+    <div style="display:flex;gap:8px;margin-top:10px">\
+      <button id="exportJsonBtn">Export JSON</button>\
+      <button id="exportCsvBtn" class="ghost">Export CSV</button>\
+      <input id="importFile" type="file" accept=".json,.csv" style="margin-left:auto">\
+    </div>\
+\
+    <ul id="deckList" class="deck-list"></ul>\
+  </section>\
+\
+  <!-- Right: Preview & Play -->\
+  <section class="panel">\
+    <h2 style="margin:0 0 8px 0">Preview & Play</h2>\
+\
+    <div style="display:flex;gap:18px;align-items:flex-start">\
+      <div class="card-box card-preview" id="previewBox" style="min-width:240px">\
+        <div style="flex:1">\
+          <div id="previewImageWrapper" style="height:110px;background:#f7f9ff;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">\
+            <img id="previewImage" src="" alt="" style="max-width:100%;max-height:100%;display:none">\
+            <div id="previewNoImg" class="small">No image</div>\
+          </div>\
+\
+          <div style="padding-top:8px">\
+            <div class="card-title" id="previewTitle">(card name)</div>\
+            <div id="previewStats" class="stats"></div>\
+          </div>\
+        </div>\
+      </div>\
+\
+      <div style="flex:1">\
+        <div class="small">Deck size: <strong id="deckCount">0</strong></div>\
+\
+        <div style="margin-top:12px" class="game-area">\
+          <div class="player-deck panel" style="padding:10px">\
+            <div style="display:flex;justify-content:space-between;align-items:center">\
+              <div><strong>Play area</strong></div>\
+              <div class="small">Turn: <span id="turnPlayer">\'97</span></div>\
+            </div>\
+\
+            <div style="margin-top:8px" class="small">Current card</div>\
+            <div id="playCard" class="card-box" style="margin-top:6px"></div>\
+\
+            <div style="margin-top:12px">\
+              <label>Select attribute to compare</label>\
+              <select id="chooseAttr" style="width:100%;"></select>\
+            </div>\
+\
+            <div style="display:flex;gap:8px;margin-top:12px">\
+              <button id="startGameBtn">Start game</button>\
+              <button id="playRoundBtn" class="ghost" disabled>Play round</button>\
+              <button id="endGameBtn" class="ghost" disabled>End game</button>\
+            </div>\
+\
+            <div style="margin-top:10px" class="small">Logs</div>\
+            <div id="logBox" style="max-height:140px;overflow:auto;border-radius:6px;padding:8px;border:1px solid #f0f1f5;background:#fff;margin-top:6px"></div>\
+          </div>\
+\
+          <div style="flex:1">\
+            <div class="panel small" style="padding:10px">\
+              <div><strong>Player decks</strong></div>\
+              <div style="display:flex;gap:8px;margin-top:8px">\
+                <div>Player A: <span id="pACount">0</span></div>\
+                <div>Player B: <span id="pBCount">0</span></div>\
+              </div>\
+              <hr>\
+              <div class="small">Winner: <span id="winnerText">\'97</span></div>\
+            </div>\
+          </div>\
+        </div>\
+\
+      </div>\
+    </div>\
+\
+    <hr style="margin:12px 0">\
+    <div class="small">Tip: Add attributes first, then add cards. Use export/import to save decks. The game here is a simple two-player Top Trumps simulator.</div>\
+  </section>\
+</div>\
+\
+<footer>\
+  Made with \uc0\u10084 \u65039  \'97 Save the HTML file and open it in any modern browser.\
+</footer>\
+\
+<script>\
+/* ======= Data model ======= */\
+let deck = [];\
+let currentCard = null;\
+let attributesOrder = []; // list of attribute names used globally per deck\
+let gameState = \{\
+  running: false,\
+  playerA: [],\
+  playerB: [],\
+  turn: 'A' // 'A' or 'B'\
+\};\
+\
+/* ======= Utility ======= */\
+const qs = sel => document.querySelector(sel);\
+const qsa = sel => Array.from(document.querySelectorAll(sel));\
+const downloadFile = (content, filename, mime='application/json') => \{\
+  const blob = new Blob([content], \{type: mime\});\
+  const url = URL.createObjectURL(blob);\
+  const a = document.createElement('a');\
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();\
+  a.remove(); URL.revokeObjectURL(url);\
+\};\
+\
+const sanitizeName = s => (s||'').trim();\
+\
+/* ======= DOM refs ======= */\
+const cardName = qs('#cardName');\
+const cardImage = qs('#cardImage');\
+const newAttrName = qs('#newAttrName');\
+const newAttrValue = qs('#newAttrValue');\
+const addAttrBtn = qs('#addAttrBtn');\
+const attrsList = qs('#attrsList');\
+const addCardBtn = qs('#addCardBtn');\
+const clearCardBtn = qs('#clearCardBtn');\
+const deckList = qs('#deckList');\
+const deckCount = qs('#deckCount');\
+const previewTitle = qs('#previewTitle');\
+const previewStats = qs('#previewStats');\
+const previewImage = qs('#previewImage');\
+const previewNoImg = qs('#previewNoImg');\
+const previewImageWrapper = qs('#previewImageWrapper');\
+const chooseAttr = qs('#chooseAttr');\
+const startGameBtn = qs('#startGameBtn');\
+const playRoundBtn = qs('#playRoundBtn');\
+const endGameBtn = qs('#endGameBtn');\
+const playCard = qs('#playCard');\
+const logBox = qs('#logBox');\
+const pACount = qs('#pACount');\
+const pBCount = qs('#pBCount');\
+const winnerText = qs('#winnerText');\
+const turnPlayer = qs('#turnPlayer');\
+const deckNameInput = qs('#deckName');\
+const exportJsonBtn = qs('#exportJsonBtn');\
+const exportCsvBtn = qs('#exportCsvBtn');\
+const importFile = qs('#importFile');\
+const shuffleBtn = qs('#shuffleBtn');\
+const clearDeckBtn = qs('#clearDeckBtn');\
+const autoFillBtn = qs('#autoFillBtn');\
+const noAttrs = qs('#noAttrs');\
+const attrsState = []; // ephemeral attributes for current card (array of \{name,value\})\
+\
+/* ======= Card creator logic ======= */\
+function renderAttrs() \{\
+  attrsList.innerHTML = '';\
+  if (attrsState.length === 0) \{\
+    attrsList.appendChild(noAttrs);\
+  \} else \{\
+    attrsState.forEach((a, idx) => \{\
+      const el = document.createElement('div');\
+      el.className = 'attr-pill';\
+      el.innerHTML = `<strong>$\{escapeHtml(a.name)\}</strong>: $\{a.value\} <button data-idx="$\{idx\}" style="margin-left:8px;border:0;background:transparent;cursor:pointer" title="delete">\uc0\u10005 </button>`;\
+      attrsList.appendChild(el);\
+    \});\
+  \}\
+  renderPreview();\
+\}\
+\
+attrsList.addEventListener('click', e => \{\
+  if (e.target.matches('button')) \{\
+    const idx = Number(e.target.dataset.idx);\
+    attrsState.splice(idx,1);\
+    renderAttrs();\
+  \}\
+\});\
+\
+addAttrBtn.addEventListener('click', () => \{\
+  const name = sanitizeName(newAttrName.value);\
+  const val = newAttrValue.value.trim();\
+  if (!name) \{ alert('Attribute name required'); return; \}\
+  if (val === '') \{ alert('Value required'); return; \}\
+  const numeric = Number(val);\
+  if (Number.isNaN(numeric)) \{ alert('Value must be a number'); return; \}\
+  attrsState.push(\{name, value: numeric\});\
+  newAttrName.value = ''; newAttrValue.value = '';\
+  renderAttrs();\
+\});\
+\
+clearCardBtn.addEventListener('click', () => \{\
+  cardName.value=''; cardImage.value=''; attrsState.length=0; renderAttrs();\
+\});\
+\
+function escapeHtml(s)\{ return String(s).replace(/[&<>"']/g, c=>(\{ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'\}[c])); \}\
+\
+/* ======= Deck management ======= */\
+function updateDeckList() \{\
+  deckList.innerHTML = '';\
+  deck.forEach((c, i) => \{\
+    const li = document.createElement('li');\
+    li.className = 'card-item';\
+    const img = document.createElement('img');\
+    img.src = c.image || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" rx="6" fill="%23eef2ff"/></svg>';\
+    img.onerror = () => img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" rx="6" fill="%23eef2ff"/></svg>';\
+    const left = document.createElement('div');\
+    left.style.flex='1'; left.innerHTML = `<div style="font-weight:700">$\{escapeHtml(c.name)\}</div><div class="small">$\{c.attributes.map(a=>escapeHtml(a.name)+': '+a.value).join(' | ')\}</div>`;\
+    const actions = document.createElement('div');\
+    actions.style.display='flex'; actions.style.flexDirection='column';\
+    const editBtn = document.createElement('button'); editBtn.className='ghost'; editBtn.textContent='Edit'; editBtn.onclick = () => editCard(i);\
+    const delBtn = document.createElement('button'); delBtn.className='ghost'; delBtn.textContent='Delete'; delBtn.onclick = () => \{ if(confirm('Delete card?')) \{ deck.splice(i,1); refreshAll(); \} \};\
+    actions.appendChild(editBtn); actions.appendChild(delBtn);\
+    li.appendChild(img); li.appendChild(left); li.appendChild(actions);\
+    deckList.appendChild(li);\
+  \});\
+  deckCount.textContent = deck.length;\
+  renderChooseAttr();\
+\}\
+\
+/* Edit a card by loading into creator */\
+function editCard(index) \{\
+  const c = deck[index];\
+  cardName.value = c.name;\
+  cardImage.value = c.image || '';\
+  attrsState.length = 0;\
+  c.attributes.forEach(a => attrsState.push(\{name: a.name, value: a.value\}));\
+  // replace this existing card when "Add card" is pressed - implement by deleting original now and re-adding\
+  deck.splice(index,1);\
+  renderAttrs(); updateDeckList();\
+\}\
+\
+/* Add card */\
+addCardBtn.addEventListener('click', () => \{\
+  const name = sanitizeName(cardName.value);\
+  if (!name) \{ alert('Card needs a name'); return; \}\
+  if (attrsState.length === 0) \{ if(!confirm('Add a card with no attributes?')) return; \}\
+  // ensure consistent attribute names across deck: union attributesOrder\
+  attrsState.forEach(a => \{ if (!attributesOrder.includes(a.name)) attributesOrder.push(a.name); \});\
+  // add card object\
+  const newCard = \{\
+    id: Date.now() + Math.random().toString(16).slice(2,8),\
+    name,\
+    image: cardImage.value.trim() || '',\
+    attributes: attrsState.map(a => (\{name: a.name, value: Number(a.value)\}))\
+  \};\
+  deck.push(newCard);\
+  // clear creator but keep attribute order global\
+  cardName.value=''; cardImage.value=''; attrsState.length = 0;\
+  renderAttrs();\
+  refreshAll();\
+\});\
+\
+/* Renders preview area from current creator state */\
+function renderPreview() \{\
+  const name = cardName.value.trim() || '(card name)';\
+  previewTitle.textContent = name;\
+  const imgUrl = cardImage.value.trim();\
+  if (imgUrl) \{\
+    previewImage.src = imgUrl;\
+    previewImage.style.display = 'block';\
+    previewNoImg.style.display = 'none';\
+  \} else \{\
+    previewImage.style.display = 'none';\
+    previewNoImg.style.display = 'block';\
+  \}\
+  // combine existing deck attribute order first then local attrs for preview\
+  const previewAttrs = [...attributesOrder];\
+  attrsState.forEach(a => \{ if(!previewAttrs.includes(a.name)) previewAttrs.push(a.name);\});\
+  previewStats.innerHTML = '';\
+  if(previewAttrs.length===0)\{ previewStats.innerHTML = '<div class="small">No attributes</div>'; return; \}\
+  previewAttrs.forEach(name => \{\
+    // find value in attrsState (current input) or show '-' or find in existing deck first card example\
+    const found = attrsState.find(a=>a.name===name) || (deck[0] && deck[0].attributes.find(x=>x.name===name));\
+    const val = found ? found.value : '-';\
+    const div = document.createElement('div');\
+    div.className = 'stat-row';\
+    div.style.display='flex'; div.style.justifyContent='space-between'; div.style.marginTop='6px';\
+    div.innerHTML = `<div class="stat-name">$\{escapeHtml(name)\}</div><div class="stat-val">$\{val\}</div>`;\
+    previewStats.appendChild(div);\
+  \});\
+\}\
+\
+/* ======= Export / Import ======= */\
+exportJsonBtn.addEventListener('click', () => \{\
+  const payload = \{ deckName: deckNameInput.value.trim()||'My Deck', attributesOrder, deck \};\
+  downloadFile(JSON.stringify(payload, null, 2), `$\{payload.deckName || 'deck'\}.toptrumps.json`);\
+\});\
+\
+exportCsvBtn.addEventListener('click', () => \{\
+  if (deck.length===0) \{ alert('Deck empty'); return; \}\
+  // build CSV with columns: name,image,attr1,attr2,...\
+  const cols = ['name','image', ...attributesOrder];\
+  const rows = deck.map(c => \{\
+    const row = [c.name, c.image || ''];\
+    attributesOrder.forEach(attr => \{\
+      const match = c.attributes.find(a=>a.name===attr);\
+      row.push(match?String(match.value):'');\
+    \});\
+    return row;\
+  \});\
+  const csv = [cols.join(','), ...rows.map(r => r.map(escapeCsv).join(','))].join('\\n');\
+  downloadFile(csv, `$\{deckNameInput.value.trim()||'deck'\}.csv`, 'text/csv');\
+\});\
+\
+function escapeCsv(s='')\{ return `"$\{String(s).replace(/"/g,'""')\}"`; \}\
+\
+importFile.addEventListener('change', (e)=>\{\
+  const file = e.target.files[0];\
+  if(!file) return;\
+  const reader = new FileReader();\
+  reader.onload = (ev) => \{\
+    const text = ev.target.result;\
+    try \{\
+      if (file.name.endsWith('.json')) \{\
+        const parsed = JSON.parse(text);\
+        if (!parsed.deck || !Array.isArray(parsed.deck)) \{\
+          // maybe file itself is an array\
+          if (Array.isArray(parsed)) \{\
+            deck = parsed;\
+            attributesOrder = inferAttributesOrder(deck);\
+          \} else throw new Error('JSON does not contain a deck array.');\
+        \} else \{\
+          deck = parsed.deck;\
+          attributesOrder = parsed.attributesOrder || inferAttributesOrder(deck);\
+          deckNameInput.value = parsed.deckName || deckNameInput.value;\
+        \}\
+      \} else \{\
+        // CSV: try to parse header\
+        const lines = text.trim().split(/\\r?\\n/);\
+        const header = lines.shift().split(',').map(s=>s.replace(/^"|"$/g,''));\
+        const attrCols = header.slice(2);\
+        const rows = lines.map(l => parseCsvLine(l));\
+        deck = rows.map(r => \{\
+          const name = r[0]; const image = r[1];\
+          const attributes = attrCols.map((col,i)=>(\{name:col, value: Number(r[i+2]) || 0\}));\
+          return \{ id: Date.now()+Math.random(), name, image, attributes \};\
+        \});\
+        attributesOrder = attrCols;\
+      \}\
+      refreshAll();\
+      alert('Import successful');\
+    \} catch(err)\{\
+      alert('Import error: ' + err.message);\
+    \}\
+  \};\
+  reader.readAsText(file);\
+  e.target.value = '';\
+\});\
+\
+function parseCsvLine(line) \{\
+  // very basic CSV parser for our exports (quotes)\
+  const parts = [];\
+  let cur='', inQuotes=false;\
+  for (let i=0;i<line.length;i++)\{\
+    const ch = line[i];\
+    if (ch === '"' ) \{ inQuotes = !inQuotes; continue; \}\
+    if (ch === ',' && !inQuotes)\{ parts.push(cur); cur=''; continue; \}\
+    cur += ch;\
+  \}\
+  parts.push(cur);\
+  return parts.map(s=>s.replace(/\\0/g,''));\
+\}\
+\
+function inferAttributesOrder(deckArr) \{\
+  const set = [];\
+  deckArr.forEach(c => c.attributes.forEach(a => \{ if(!set.includes(a.name)) set.push(a.name); \}));\
+  return set;\
+\}\
+\
+/* ======= Deck helpers ======= */\
+shuffleBtn.addEventListener('click', () => \{\
+  deck = shuffle(deck);\
+  refreshAll();\
+\});\
+\
+clearDeckBtn.addEventListener('click', () => \{\
+  if (!confirm('Clear entire deck?')) return;\
+  deck = []; attributesOrder = []; refreshAll();\
+\});\
+\
+autoFillBtn.addEventListener('click', ()=> \{\
+  // Simple demo deck of 5 cards with same attributes\
+  attributesOrder = ['Speed','Attack','Defense','IQ'];\
+  deck = [\
+    \{id:1,name:'Falcon X', image:'', attributes:[\{name:'Speed',value:92\},\{name:'Attack',value:78\},\{name:'Defense',value:58\},\{name:'IQ',value:110\}]\},\
+    \{id:2,name:'Terra Crusher', image:'', attributes:[\{name:'Speed',value:45\},\{name:'Attack',value:95\},\{name:'Defense',value:80\},\{name:'IQ',value:90\}]\},\
+    \{id:3,name:'AquaNaut', image:'', attributes:[\{name:'Speed',value:75\},\{name:'Attack',value:65\},\{name:'Defense',value:72\},\{name:'IQ',value:105\}]\},\
+    \{id:4,name:'Sky Warden', image:'', attributes:[\{name:'Speed',value:88\},\{name:'Attack',value:70\},\{name:'Defense',value:64\},\{name:'IQ',value:99\}]\},\
+    \{id:5,name:'Stone Titan', image:'', attributes:[\{name:'Speed',value:30\},\{name:'Attack',value:85\},\{name:'Defense',value:95\},\{name:'IQ',value:80\}]\}\
+  ];\
+  refreshAll();\
+\});\
+\
+/* ======= Rendering chooseAttr options ======= */\
+function renderChooseAttr()\{\
+  // use attributesOrder; if empty use union of deck\
+  if(attributesOrder.length === 0) attributesOrder = inferAttributesOrder(deck);\
+  chooseAttr.innerHTML = '';\
+  attributesOrder.forEach(a => \{\
+    const opt = document.createElement('option'); opt.value = a; opt.textContent = a;\
+    chooseAttr.appendChild(opt);\
+  \});\
+  updateDeckList();\
+\}\
+\
+/* ======= Play (simple two-player Top Trumps) ======= */\
+function shuffle(arr) \{\
+  const a = arr.slice();\
+  for (let i = a.length - 1; i > 0; i--) \{\
+    const j = Math.floor(Math.random() * (i + 1));\
+    [a[i], a[j]] = [a[j], a[i]];\
+  \}\
+  return a;\
+\}\
+\
+startGameBtn.addEventListener('click', () => \{\
+  if (deck.length < 2) \{ alert('Need at least 2 cards to start a game'); return; \}\
+  // initialize players\
+  const shuffled = shuffle(deck);\
+  const mid = Math.ceil(shuffled.length / 2);\
+  gameState.playerA = shuffled.slice(0, mid);\
+  gameState.playerB = shuffled.slice(mid);\
+  gameState.running = true;\
+  gameState.turn = 'A';\
+  logBox.innerHTML = '';\
+  winnerText.textContent = '\'97';\
+  refreshGameUI();\
+  playRoundBtn.disabled = false;\
+  endGameBtn.disabled = false;\
+  startGameBtn.disabled = true;\
+  appendLog('Game started. Player A goes first.');\
+\});\
+\
+playRoundBtn.addEventListener('click', () => \{\
+  if (!gameState.running) return;\
+  if (gameState.playerA.length === 0 || gameState.playerB.length === 0) \{\
+    appendLog('Game ended. Use End game to reset.');\
+    return;\
+  \}\
+  const attr = chooseAttr.value;\
+  resolveRound(attr);\
+\});\
+\
+endGameBtn.addEventListener('click', () => \{\
+  if (!confirm('End the current game?')) return;\
+  gameState.running = false;\
+  gameState.playerA = []; gameState.playerB = [];\
+  playRoundBtn.disabled = true; endGameBtn.disabled = true; startGameBtn.disabled = false;\
+  refreshGameUI();\
+  appendLog('Game ended.');\
+\});\
+\
+/* Round resolution */\
+function resolveRound(attr) \{\
+  const aCard = gameState.playerA.shift();\
+  const bCard = gameState.playerB.shift();\
+  showPlayCard(aCard, 'A'); // show A's card in play area\
+  showPlayCard(bCard, 'B'); // this will be overwritten; but main is logging\
+  const aVal = getAttrValue(aCard, attr);\
+  const bVal = getAttrValue(bCard, attr);\
+  let result;\
+  if (aVal > bVal) \{\
+    // A wins: takes both at bottom\
+    gameState.playerA.push(aCard, bCard);\
+    result = `Player A wins the round ($\{aVal\} vs $\{bVal\}) with "$\{aCard.name\}" > "$\{bCard.name\}"`;\
+    gameState.turn = 'A';\
+  \} else if (bVal > aVal) \{\
+    gameState.playerB.push(bCard, aCard);\
+    result = `Player B wins the round ($\{bVal\} vs $\{aVal\}) with "$\{bCard.name\}" > "$\{aCard.name\}"`;\
+    gameState.turn = 'B';\
+  \} else \{\
+    // tie: both return to bottom in same order\
+    gameState.playerA.push(aCard);\
+    gameState.playerB.push(bCard);\
+    result = `Tie on $\{attr\} ($\{aVal\}). Cards returned to bottoms.`;\
+    // turn alternates\
+    gameState.turn = (gameState.turn === 'A') ? 'B' : 'A';\
+  \}\
+  appendLog(result);\
+  refreshGameUI();\
+  checkForGameEnd();\
+\}\
+\
+function getAttrValue(card, attrName) \{\
+  const found = (card.attributes || []).find(a => a.name === attrName);\
+  return found ? Number(found.value) : 0;\
+\}\
+\
+function appendLog(text) \{\
+  const p = document.createElement('div'); p.className='small'; p.textContent = `[$\{new Date().toLocaleTimeString()\}] $\{text\}`;\
+  logBox.prepend(p);\
+\}\
+\
+/* UI updates for game area */\
+function refreshGameUI() \{\
+  pACount.textContent = gameState.playerA.length;\
+  pBCount.textContent = gameState.playerB.length;\
+  turnPlayer.textContent = gameState.turn;\
+  // show top card for player whose turn it is\
+  const top = (gameState.turn === 'A') ? gameState.playerA[0] : gameState.playerB[0];\
+  renderPlayCard(top);\
+\}\
+\
+/* Show card in the play area box */\
+function renderPlayCard(card) \{\
+  playCard.innerHTML = '';\
+  if (!card) \{\
+    playCard.innerHTML = '<div class="small">No card</div>'; return;\
+  \}\
+  const img = card.image ? `<div style="height:80px;background:#f7f9ff;border-radius:6px;overflow:hidden;margin-bottom:8px"><img src="$\{escapeHtml(card.image)\}" style="max-width:100%;max-height:80px"></div>` : '';\
+  const stats = card.attributes.map(a => `<div style="display:flex;justify-content:space-between;padding:4px 0"><div class="small">$\{escapeHtml(a.name)\}</div><div class="small" style="font-weight:700">$\{a.value\}</div></div>`).join('');\
+  playCard.innerHTML = `<div style="font-weight:700">$\{escapeHtml(card.name)\}</div>$\{img\}<div>$\{stats\}</div>`;\
+\}\
+\
+function showPlayCard(card, which) \{\
+  // small helper: temporarily log the shown card\
+  appendLog(`$\{which\} plays "$\{card.name\}"`);\
+\}\
+\
+/* Check for final win */\
+function checkForGameEnd() \{\
+  if (gameState.playerA.length === 0) \{\
+    appendLog('Player B wins the game!');\
+    winnerText.textContent = 'Player B';\
+    gameState.running = false;\
+    startGameBtn.disabled = false;\
+    playRoundBtn.disabled = true;\
+    endGameBtn.disabled = true;\
+  \} else if (gameState.playerB.length === 0) \{\
+    appendLog('Player A wins the game!');\
+    winnerText.textContent = 'Player A';\
+    gameState.running = false;\
+    startGameBtn.disabled = false;\
+    playRoundBtn.disabled = true;\
+    endGameBtn.disabled = true;\
+  \}\
+\}\
+\
+/* ======= Misc UI helpers ======= */\
+function refreshAll() \{\
+  // ensure attributesOrder covers deck\
+  attributesOrder = inferAttributesOrder(deck);\
+  renderChooseAttr();\
+  updateDeckList();\
+  renderPreview();\
+  refreshGameUI();\
+\}\
+\
+/* init */\
+renderAttrs();\
+renderPreview();\
+\
+/* helper: escape for HTML attribute values */\
+function attrEscape(s)\{ return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); \}\
+</script>\
+</body>\
+</html>}
